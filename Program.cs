@@ -26,8 +26,10 @@ namespace SMILE
                 Session.Courant = login.UtilisateurConnecte;
             }
 
-            // Ouvre le tableau de bord correspondant au role connecte.
-            Form tableauDeBord = Session.Courant?.Role == "Dentist"
+            // Dentist, Admin et Receptionist gerent les demandes et les patients.
+            // Les patients voient l'ecran d'accueil.
+            string? role = Session.Courant?.Role;
+            Form tableauDeBord = role is "Dentist" or "Admin" or "Receptionist"
                 ? new DentistDashboardForm()
                 : new Form1();
             Application.Run(tableauDeBord);

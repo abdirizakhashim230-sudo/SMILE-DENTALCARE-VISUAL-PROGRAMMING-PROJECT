@@ -31,6 +31,8 @@ namespace SMILE
         {
             InitializeComponent();
             this.DoubleBuffered = true;
+            BackgroundImage = FondAccueil.Charger();
+            BackgroundImageLayout = ImageLayout.Stretch;
 
             AjouterNavigation();
             AjouterTitre();
@@ -75,6 +77,7 @@ namespace SMILE
 
                 Color normal = (i == 0) ? Bleu : Color.FromArgb(68, 68, 65);
                 lien.ForeColor = normal;
+                lien.Tag = normal;
 
                 lien.MouseEnter += (s, e) => lien.ForeColor = Rose;
                 lien.MouseLeave += (s, e) => lien.ForeColor = (Color)lien.Tag!;

@@ -299,57 +299,20 @@ namespace SMILE
         // ---------- CALCUL DES PROBABILITES ----------
         private List<(TypeMaladie Genre, string Nom, string Desc, int Pct)> Calculer()
         {
-            int douleur = tbDouleur.Value;
-            int type = cbType.SelectedIndex;
-            int duree = cbDepuis.SelectedIndex;
-            int visite = cbVisite.SelectedIndex;
-
-            double carie = 0, gingivite = 0, abces = 0, sensibilite = 0;
-
-            if (chkTrou.Checked) carie += 4;
-            if (type == 1) { carie += 2; sensibilite += 3; }
-            if (type == 2) { abces += 4; carie += 1; }
-            if (type == 3) { carie += 1; abces += 1; }
-            if (chkSensible.Checked) { sensibilite += 4; carie += 1; }
-            if (chkMordre.Checked) { carie += 1; abces += 1; }
-
-            if (chkSaigne.Checked) gingivite += 4;
-            if (chkGencives.Checked) { gingivite += 3; abces += 1; }
-            if (chkHaleine.Checked) { gingivite += 2; abces += 1; carie += 1; }
-
-            if (chkGout.Checked) { abces += 4; gingivite += 1; }
-            if (chkFievre.Checked) abces += 3;
-            if (chkGonflement.Checked) abces += 3;
-
-            if (douleur >= 7) abces += 2;
-            else if (douleur >= 4) carie += 1;
-            else if (douleur >= 1) sensibilite += 1;
-
-            if (!chkTrou.Checked && chkSensible.Checked) sensibilite += 1;
-
-            if (duree >= 2) { carie += 1; gingivite += 1; abces += 1; }
-            if (visite == 2) { carie += 1; gingivite += 1; }
-
-            double baseAutre = 3;
-            double total = carie + gingivite + abces + sensibilite + baseAutre;
-
-            var liste = new List<(TypeMaladie Genre, string Nom, string Desc, int Pct)>
-            {
-                (TypeMaladie.Carie, "Cavity (tooth decay)",
-                    "A hole forms in the enamel of the tooth.",
-                    (int)Math.Round(carie / total * 100)),
-                (TypeMaladie.Gingivite, "Gingivitis",
-                    "Gum inflammation, often from plaque build-up.",
-                    (int)Math.Round(gingivite / total * 100)),
-                (TypeMaladie.Abces, "Dental abscess",
-                    "Infection with pus at the root or in the gum.",
-                    (int)Math.Round(abces / total * 100)),
-                (TypeMaladie.Sensibilite, "Tooth sensitivity",
-                    "Exposed dentin reacts to hot, cold or sweet.",
-                    (int)Math.Round(sensibilite / total * 100))
-            };
-
-            return liste.OrderByDescending(x => x.Pct).ToList();
+            return Diagnostic.Calculer(new DiagnosticEntree(
+                Douleur: tbDouleur.Value,
+                Type: cbType.SelectedIndex,
+                Duree: cbDepuis.SelectedIndex,
+                Visite: cbVisite.SelectedIndex,
+                Saigne: chkSaigne.Checked,
+                Gencives: chkGencives.Checked,
+                Haleine: chkHaleine.Checked,
+                Gout: chkGout.Checked,
+                Fievre: chkFievre.Checked,
+                Gonflement: chkGonflement.Checked,
+                Trou: chkTrou.Checked,
+                Sensible: chkSensible.Checked,
+                Mordre: chkMordre.Checked));
         }
 
         private void Analyser(object? sender, EventArgs e)

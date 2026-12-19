@@ -49,9 +49,16 @@ namespace SMILE
     // Acces a la base de donnees SQLite
     internal static class SmileDb
     {
-        private static readonly string DossierDonnees = Path.Combine(
+        private static string DossierDonnees = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SMILE");
-        private static readonly string CheminFichier = Path.Combine(DossierDonnees, "smile.db");
+        private static string CheminFichier = Path.Combine(DossierDonnees, "smile.db");
+
+        // Utilise un autre fichier de base (tests automatiques)
+        internal static void UtiliserFichier(string chemin)
+        {
+            CheminFichier = chemin;
+            DossierDonnees = Path.GetDirectoryName(Path.GetFullPath(chemin))!;
+        }
 
         public static string CheminBaseDeDonnees => CheminFichier;
 
@@ -93,28 +100,6 @@ CREATE TABLE IF NOT EXISTS Patients (
     Address    TEXT,
     BirthDate  TEXT,
     CreatedAt  TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
-CREATE TABLE IF NOT EXISTS Dentists (
-    Id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    FullName   TEXT NOT NULL,
-    Specialty  TEXT,
-    Phone      TEXT,
-    UserId     INTEGER,
-    FOREIGN KEY (UserId) REFERENCES Users(Id) ON DELETE SET NULL
-);
-
-CREATE TABLE IF NOT EXISTS Appointments (
-    Id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    PatientId  INTEGER NOT NULL,
-    DentistId  INTEGER NOT NULL,
-    Date       TEXT NOT NULL,
-    Time       TEXT NOT NULL,
-    Reason     TEXT,
-    Status     TEXT NOT NULL DEFAULT 'Scheduled',
-    FOREIGN KEY (PatientId) REFERENCES Patients(Id) ON DELETE CASCADE,
-    FOREIGN KEY (DentistId) REFERENCES Dentists(Id) ON DELETE RESTRICT,
-    UNIQUE (DentistId, Date, Time)
 );
 
 CREATE TABLE IF NOT EXISTS Diagnoses (
@@ -600,6 +585,40 @@ WHERE Id = $id";
                 cmd.Parameters.AddWithValue("$r", role);
                 cmd.ExecuteNonQuery();
             }
+        }
+
+        // Valide les champs d'inscription. Retourne le message d'erreur, ou null si tout est correct.
+        internal static string? ValiderInscription(string username, string motDePasse, string nomComplet)
+        {
+            if (string.IsNullOrWhiteSpace(nomComplet)) return "Enter your full name.";
+            if (username.Length < 3) return "Username must be at least 3 characters.";
+            foreach (char c in username)
+                if (!char.IsLetterOrDigit(c) && c != '_' && c != '.')
+                    return "Username can only contain letters, digits, '_' and '.'.";
+            if (motDePasse.Length < 6) return "Password must be at least 6 characters.";
+            return null;
+        }
+
+        // Cree un compte Patient. Retourne un message d'erreur, ou null si le compte est cree.
+        public static string? InscrirePatient(string username, string motDePasse, string nomComplet)
+        {
+            username = username.Trim();
+            nomComplet = nomComplet.Trim();
+
+            string? erreur = ValiderInscription(username, motDePasse, nomComplet);
+            if (erreur != null) return erreur;
+
+            using (SqliteConnection connexion = Ouvrir())
+            using (SqliteCommand cmd = connexion.CreateCommand())
+            {
+                cmd.CommandText = "SELECT COUNT(*) FROM Users WHERE Username = $u COLLATE NOCASE";
+                cmd.Parameters.AddWithValue("$u", username);
+                if (Convert.ToInt64(cmd.ExecuteScalar()) > 0)
+                    return "This username is already taken.";
+            }
+
+            AjouterUtilisateur(username, motDePasse, nomComplet, "Patient");
+            return null;
         }
 
         // Retourne l'utilisateur si identifiants corrects, sinon null

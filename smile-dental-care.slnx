@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="SMLE.csproj" />
+  <Project Path="tests/SMILE.Tests/SMILE.Tests.csproj" />
 </Solution>

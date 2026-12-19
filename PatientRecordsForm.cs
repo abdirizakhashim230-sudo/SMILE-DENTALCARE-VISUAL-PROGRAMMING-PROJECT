@@ -411,7 +411,8 @@ namespace SMILE
             try
             {
                 grid.DataSource = SmileDb.ListerPatients();
-                if (grid.Columns["Patient ID"] != null) grid.Columns["Patient ID"].Visible = false;
+                DataGridViewColumn? idColumn = grid.Columns["Patient ID"];
+                if (idColumn != null) idColumn.Visible = false;
                 status.Text = "Patients: " + grid.Rows.Count + "  |  SQLite: " + SmileDb.CheminBaseDeDonnees;
             }
             catch (SqliteException ex)

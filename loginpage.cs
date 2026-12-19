@@ -11,7 +11,7 @@ namespace SMILE
         private const int LargeurFenetre = 960;
         private const int HauteurFenetre = 640;
         private const int LargeurCarte = 365;
-        private const int HauteurCarte = 480;
+        private const int HauteurCarte = 510;
         private const int Marge = 36;
         private const int MaxTentatives = 5;
         private const int SecondesBlocage = 30;
@@ -175,6 +175,32 @@ namespace SMILE
             aide.Size = new Size(largeurInterne, 20);
             aide.Location = new Point(Marge, 436);
             carte.Controls.Add(aide);
+
+            // ----- Creation de compte patient -----
+            LinkLabel lienInscription = new LinkLabel();
+            lienInscription.Text = "New patient? Create an account";
+            lienInscription.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+            lienInscription.LinkColor = Marine;
+            lienInscription.ActiveLinkColor = Bleu;
+            lienInscription.BackColor = Color.Transparent;
+            lienInscription.AutoSize = false;
+            lienInscription.TextAlign = ContentAlignment.MiddleCenter;
+            lienInscription.Size = new Size(largeurInterne, 24);
+            lienInscription.Location = new Point(Marge, 466);
+            lienInscription.Cursor = Cursors.Hand;
+            lienInscription.LinkClicked += (s, e) =>
+            {
+                using (RegisterForm f = new RegisterForm())
+                {
+                    if (f.ShowDialog(this) == DialogResult.OK)
+                    {
+                        champUser.Definir(f.UsernameCree);
+                        champMdp.Vider();
+                        champMdp.Focaliser();
+                    }
+                }
+            };
+            carte.Controls.Add(lienInscription);
         }
 
         private void AjouterLibelle(Panel parent, string texte, int y)
@@ -308,6 +334,11 @@ namespace SMILE
         public void Vider()
         {
             zone.Clear();
+        }
+
+        public void Definir(string texte)
+        {
+            zone.Text = texte;
         }
 
         public ChampSaisie()

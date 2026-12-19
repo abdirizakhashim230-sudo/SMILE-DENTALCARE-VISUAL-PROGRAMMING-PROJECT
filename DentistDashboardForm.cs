@@ -35,7 +35,7 @@ namespace SMILE
 
         public DentistDashboardForm()
         {
-            Text = "SMILE - Dentist dashboard";
+            Text = Session.Courant?.Role == "Dentist" ? "SMILE - Dentist dashboard" : "SMILE - Staff dashboard";
             ClientSize = new Size(1440, 900);
             MinimumSize = new Size(1100, 720);
             StartPosition = FormStartPosition.CenterScreen;
@@ -43,8 +43,7 @@ namespace SMILE
             Font = new Font("Segoe UI", 9.5f);
             DoubleBuffered = true;
 
-            ComponentResourceManager resources = new ComponentResourceManager(typeof(Form1));
-            BackgroundImage = resources.GetObject("$this.BackgroundImage") as Image ?? FondImage.Charger();
+            BackgroundImage = FondAccueil.Charger() ?? FondImage.Charger();
             BackgroundImageLayout = ImageLayout.Stretch;
 
             Construire();
@@ -74,7 +73,7 @@ namespace SMILE
 
             Label utilisateur = new Label
             {
-                Text = "Welcome back, " + (Session.Courant?.FullName ?? "Dentist"),
+                Text = "Welcome back, " + (Session.Courant?.FullName ?? "Staff"),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9.5f),
                 ForeColor = Color.FromArgb(100, 116, 139),
