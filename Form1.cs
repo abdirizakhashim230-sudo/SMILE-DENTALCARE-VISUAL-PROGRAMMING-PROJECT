@@ -15,6 +15,7 @@ namespace SMILE
         private Label slogan = null!;
         private Label[] liens = null!;
         private System.Windows.Forms.Timer animTimer = null!;
+        private Panel pagePanel = null!;
         private int decalageAnim = 130;
 
         private const int LargeurBouton = 210;
@@ -76,11 +77,10 @@ namespace SMILE
                 lien.ForeColor = normal;
 
                 lien.MouseEnter += (s, e) => lien.ForeColor = Rose;
-                lien.MouseLeave += (s, e) => lien.ForeColor = normal;
+                lien.MouseLeave += (s, e) => lien.ForeColor = (Color)lien.Tag!;
 
-                string nom = noms[i];
-                lien.Click += (s, e) =>
-                    MessageBox.Show(nom + " page will open here.", "SMILE");
+                int index = i;
+                lien.Click += (s, e) => AfficherPage(index);
 
                 liens[i] = lien;
                 barreNav.Controls.Add(lien);
@@ -88,6 +88,103 @@ namespace SMILE
 
             this.Controls.Add(barreNav);
             PositionnerNavigation();
+        }
+
+        // ---------- PAGES (HOME / TEAM / CONTACT) ----------
+        private void AfficherPage(int index)
+        {
+            for (int i = 0; i < liens.Length; i++)
+            {
+                Color normal = (i == index) ? Bleu : Color.FromArgb(68, 68, 65);
+                liens[i].ForeColor = normal;
+                liens[i].Tag = normal;
+            }
+
+            bool accueil = index == 0;
+            titre.Visible = accueil;
+            slogan.Visible = accueil;
+            btnAppointment.Visible = accueil;
+            btnDiagnosis.Visible = accueil;
+
+            if (pagePanel != null)
+            {
+                Controls.Remove(pagePanel);
+                pagePanel.Dispose();
+                pagePanel = null!;
+            }
+            if (accueil) return;
+
+            pagePanel = new Panel();
+            pagePanel.Dock = DockStyle.Fill;
+            pagePanel.BackColor = Color.FromArgb(235, 255, 255, 255);
+            pagePanel.AutoScroll = true;
+            if (index == 1) ConstruireEquipe(pagePanel); else ConstruireContact(pagePanel);
+
+            Controls.Add(pagePanel);
+            pagePanel.BringToFront();
+            barreNav.BringToFront();
+        }
+
+        private static Label CreerTexte(string texte, int taille, FontStyle style, Color couleur, int x, int y)
+        {
+            Label l = new Label();
+            l.Text = texte;
+            l.AutoSize = true;
+            l.Font = new Font("Segoe UI", taille, style);
+            l.ForeColor = couleur;
+            l.BackColor = Color.Transparent;
+            l.Location = new Point(x, y);
+            return l;
+        }
+
+        private void ConstruireEquipe(Panel page)
+        {
+            page.Controls.Add(CreerTexte("Meet our team", 20, FontStyle.Bold, Color.FromArgb(0, 95, 100), 40, 70));
+            page.Controls.Add(CreerTexte("Caring professionals dedicated to your smile.", 10,
+                FontStyle.Regular, Color.FromArgb(95, 94, 90), 42, 110));
+
+            string[,] membres =
+            {
+                { "Dr. Alex Morgan", "Lead Dentist" },
+                { "Dr. Sara Benali", "Orthodontist" },
+                { "Nora Haddad", "Dental Hygienist" },
+                { "Yassine Amrani", "Receptionist" },
+            };
+
+            for (int i = 0; i < membres.GetLength(0); i++)
+            {
+                Panel carte = new Panel();
+                carte.Size = new Size(210, 150);
+                carte.BackColor = Color.White;
+                carte.BorderStyle = BorderStyle.FixedSingle;
+                carte.Location = new Point(40 + i * 230, 160);
+
+                carte.Controls.Add(CreerTexte(membres[i, 0], 11, FontStyle.Bold, Color.FromArgb(11, 60, 125), 14, 40));
+                carte.Controls.Add(CreerTexte(membres[i, 1], 10, FontStyle.Regular, Teal, 14, 72));
+                page.Controls.Add(carte);
+            }
+        }
+
+        private void ConstruireContact(Panel page)
+        {
+            page.Controls.Add(CreerTexte("Contact us", 20, FontStyle.Bold, Color.FromArgb(0, 95, 100), 40, 70));
+            page.Controls.Add(CreerTexte("We would love to hear from you.", 10,
+                FontStyle.Regular, Color.FromArgb(95, 94, 90), 42, 110));
+
+            string[,] infos =
+            {
+                { "Address", "12 Smile Street, Your City" },
+                { "Phone", "+000 000 000 000" },
+                { "Email", "contact@smile-dental.example" },
+                { "Opening hours", "Mon - Fri: 09:00 - 18:00   |   Sat: 09:00 - 13:00" },
+            };
+
+            for (int i = 0; i < infos.GetLength(0); i++)
+            {
+                int y = 160 + i * 62;
+                page.Controls.Add(CreerTexte(infos[i, 0].ToUpper(), 9, FontStyle.Bold, Teal, 42, y));
+                page.Controls.Add(CreerTexte(infos[i, 1], 12, FontStyle.Regular, Color.FromArgb(40, 40, 40), 42, y + 20));
+            }
         }
 
         private void PositionnerNavigation()
